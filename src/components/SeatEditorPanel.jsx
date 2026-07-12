@@ -4,14 +4,16 @@ import { supabase } from '../lib/supabaseClient';
 export default function SeatEditorPanel({ seatId, seat, userId, onClose, onSaved }) {
   const [price, setPrice] = useState('');
   const [name, setName] = useState('');
-  const [contact, setContact] = useState('');
+  const [seller, setSeller] = useState('');
+  const [status, setStatus] = useState('available');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     setPrice(seat?.price != null ? String(seat.price) : '');
     setName(seat?.purchaser_name || '');
-    setContact(seat?.purchaser_contact || '');
+    setSeller(seat?.seller || '');
+    setStatus(seat?.status || 'available');
     setError('');
   }, [seatId, seat]);
 
@@ -26,8 +28,8 @@ export default function SeatEditorPanel({ seatId, seat, userId, onClose, onSaved
       .update({
         price: price === '' ? null : Number(price),
         purchaser_name: name || null,
-        purchaser_contact: contact || null,
-        status: name ? 'sold' : 'available',
+        seller: seller || null,
+        status,
         updated_by: userId,
       })
       .eq('id', seatId)
@@ -48,7 +50,7 @@ export default function SeatEditorPanel({ seatId, seat, userId, onClose, onSaved
       .update({
         price: null,
         purchaser_name: null,
-        purchaser_contact: null,
+        seller: null,
         status: 'available',
         checked_in: false,
         checked_in_at: null,
@@ -94,6 +96,14 @@ export default function SeatEditorPanel({ seatId, seat, userId, onClose, onSaved
         <h2>Seat {seatId}</h2>
         <form onSubmit={handleSave}>
           <label>
+            Status
+            <select value={status} onChange={(e) => setStatus(e.target.value)}>
+              <option value="available">Available</option>
+              <option value="on_hold">On hold</option>
+              <option value="sold">Sold</option>
+            </select>
+          </label>
+          <label>
             Price ($)
             <input
               type="number"
@@ -114,12 +124,12 @@ export default function SeatEditorPanel({ seatId, seat, userId, onClose, onSaved
             />
           </label>
           <label>
-            Purchaser contact (phone or email)
+            Seller
             <input
               type="text"
-              value={contact}
-              onChange={(e) => setContact(e.target.value)}
-              placeholder="optional"
+              value={seller}
+              onChange={(e) => setSeller(e.target.value)}
+              placeholder="e.g. staff name or box office"
             />
           </label>
           {seat?.checked_in && (

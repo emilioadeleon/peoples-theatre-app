@@ -6,6 +6,7 @@ const SEAT_SIZE = 11;
 function statusColor(seat) {
   if (seat.checked_in) return 'var(--seat-checked-in)';
   if (seat.status === 'sold') return 'var(--seat-sold)';
+  if (seat.status === 'on_hold') return 'var(--seat-hold)';
   return 'var(--seat-available)';
 }
 
@@ -30,15 +31,24 @@ export default function SeatMap({ floor, seatsById, onSeatClick }) {
         </text>
         <rect x={width / 2 - 140} y={2} width={280} height={20} className="stage-rect" />
 
-        {/* Aisle divisions — the gaps between seating blocks, connected row to row */}
-        {layout.aisleLines.map((line, i) => (
-          <line
-            key={`aisle-${i}`}
-            x1={line.x1}
-            y1={line.y1}
-            x2={line.x2}
-            y2={line.y2}
+        {/* Aisle divisions that run through multiple consecutive rows — drawn as one solid line */}
+        {layout.aisleThreads.map((points, i) => (
+          <polyline
+            key={`aisle-thread-${i}`}
+            points={points.map((p) => `${p.x},${p.y}`).join(' ')}
             className="aisle-line"
+          />
+        ))}
+
+        {/* A single-row gap that doesn't continue into the next row — short tick, not a false through-line */}
+        {layout.aisleTicks.map((p, i) => (
+          <line
+            key={`aisle-tick-${i}`}
+            x1={p.x}
+            y1={p.y - 9}
+            x2={p.x}
+            y2={p.y + 9}
+            className="aisle-tick"
           />
         ))}
 
@@ -89,7 +99,16 @@ export default function SeatMap({ floor, seatsById, onSeatClick }) {
         >
           <div className="tooltip-seat-id">{hovered.seat.id}</div>
           <div>
-            Status: <strong>{hovered.seat.checked_in ? 'Checked in' : hovered.seat.status}</strong>
+            Status:{' '}
+            <strong>
+              {hovered.seat.checked_in
+                ? 'Checked in'
+                : hovered.seat.status === 'on_hold'
+                ? 'On hold'
+                : hovered.seat.status === 'sold'
+                ? 'Sold'
+                : 'Available'}
+            </strong>
           </div>
           {hovered.seat.price != null && <div>Price: ${Number(hovered.seat.price).toFixed(2)}</div>}
           {hovered.seat.purchaser_name && <div>Purchaser: {hovered.seat.purchaser_name}</div>}
@@ -101,6 +120,7 @@ export default function SeatMap({ floor, seatsById, onSeatClick }) {
 
       <div className="legend">
         <span><i className="dot" style={{ background: 'var(--seat-available)' }} /> Available</span>
+        <span><i className="dot" style={{ background: 'var(--seat-hold)' }} /> On hold</span>
         <span><i className="dot" style={{ background: 'var(--seat-sold)' }} /> Sold</span>
         <span><i className="dot" style={{ background: 'var(--seat-checked-in)' }} /> Checked in</span>
         <span><i className="dot aisle-dot" /> Aisle</span>

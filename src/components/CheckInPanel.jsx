@@ -19,7 +19,8 @@ export default function CheckInPanel({ seatsById, userId, onCheckedIn }) {
       return;
     }
     if (seat.status !== 'sold') {
-      setFeedback({ type: 'error', text: `Seat ${seatId} has no ticket sold — cannot check in.` });
+      const reason = seat.status === 'on_hold' ? 'is on hold, not sold' : 'has no ticket sold';
+      setFeedback({ type: 'error', text: `Seat ${seatId} ${reason} — cannot check in.` });
       setInput('');
       inputRef.current?.focus();
       return;

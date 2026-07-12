@@ -85,68 +85,68 @@ export default function App() {
 
   const seatCountForFloor = Object.values(seatsById).filter((s) => s.floor === floor);
   const soldCount = seatCountForFloor.filter((s) => s.status === 'sold').length;
+  const onHoldCount = seatCountForFloor.filter((s) => s.status === 'on_hold').length;
   const checkedInCount = seatCountForFloor.filter((s) => s.checked_in).length;
 
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <div>
-          <h1>People's Theatre — Seat &amp; Gate Console</h1>
-          <p className="subtitle">
+      <aside className="sidebar">
+        <header className="app-header">
+          <h1>People's Theatre</h1>
+          <p className="subtitle">Seat &amp; Gate Console</p>
+          <p className="subtitle signed-in-as">
             {profile?.full_name ? `Signed in as ${profile.full_name}` : session.user.email}
           </p>
-        </div>
-        <button className="secondary" onClick={() => supabase.auth.signOut()}>
-          Sign Out
-        </button>
-      </header>
+          <button className="secondary" onClick={() => supabase.auth.signOut()}>
+            Sign Out
+          </button>
+        </header>
 
-      <div className="toolbar">
-        <div className="floor-toggle">
-          <button
-            className={view === 'map' ? 'active' : ''}
-            onClick={() => setView('map')}
-          >
-            Seat Map
-          </button>
-          <button
-            className={view === 'table' ? 'active' : ''}
-            onClick={() => setView('table')}
-          >
-            All Seats Table
-          </button>
-        </div>
-        {view === 'map' && (
-          <div className="floor-toggle">
-            <button
-              className={floor === 'ground' ? 'active' : ''}
-              onClick={() => setFloor('ground')}
-            >
-              Ground Floor
+        <div className="sidebar-section">
+          <div className="floor-toggle stacked">
+            <button className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}>
+              Seat Map
             </button>
-            <button
-              className={floor === 'mezzanine' ? 'active' : ''}
-              onClick={() => setFloor('mezzanine')}
-            >
-              Mezzanine
+            <button className={view === 'table' ? 'active' : ''} onClick={() => setView('table')}>
+              All Seats Table
             </button>
           </div>
-        )}
-        <div className="stats">
-          Sold: <strong>{soldCount}</strong> &nbsp;·&nbsp; Checked in:{' '}
-          <strong>{checkedInCount}</strong> / {seatCountForFloor.length}
         </div>
-      </div>
 
-      <CheckInPanel seatsById={seatsById} userId={session.user.id} onCheckedIn={applySeatUpdate} />
+        {view === 'map' && (
+          <div className="sidebar-section">
+            <div className="floor-toggle stacked">
+              <button className={floor === 'ground' ? 'active' : ''} onClick={() => setFloor('ground')}>
+                Ground Floor
+              </button>
+              <button className={floor === 'mezzanine' ? 'active' : ''} onClick={() => setFloor('mezzanine')}>
+                Mezzanine
+              </button>
+            </div>
+          </div>
+        )}
 
-      {loadError && <p className="error-text">Error loading seats: {loadError}</p>}
+        <div className="sidebar-section stats-block">
+          <div>Total: <strong>{seatCountForFloor.length}</strong></div>
+          <div>On hold: <strong>{onHoldCount}</strong></div>
+          <div>Sold: <strong>{soldCount}</strong></div>
+          <div>Checked in: <strong>{checkedInCount}</strong></div>
+        </div>
 
-      {view === 'map' ? (
-        <SeatMap floor={floor} seatsById={seatsById} onSeatClick={setSelectedSeatId} />
-      ) : (
-        <SeatTable seatsById={seatsById} onSeatClick={setSelectedSeatId} />
-      )}
+        <div className="sidebar-section">
+          <CheckInPanel seatsById={seatsById} userId={session.user.id} onCheckedIn={applySeatUpdate} />
+        </div>
+
+        {loadError && <p className="error-text">Error loading seats: {loadError}</p>}
+      </aside>
+
+      <main className="main-content">
+        {view === 'map' ? (
+          <SeatMap floor={floor} seatsById={seatsById} onSeatClick={setSelectedSeatId} />
+        ) : (
+          <SeatTable seatsById={seatsById} onSeatClick={setSelectedSeatId} />
+        )}
+      </main>
 
       <SeatEditorPanel
         seatId={selectedSeatId}
